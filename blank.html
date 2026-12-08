@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blank</title>
+<meta name="claude:search" content="A dark storefront for blank, a script shop, with tabs for Home, Products, About and FAQ. The home page has a large lowercase wordmark, a short tagline and a few highlights. The Products tab shows the RC Script box with its price, details and a checkout that collects an email and then sends the buyer to Stripe.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE simple, quiet storefront
+   IDEA a minimal shop window: one wordmark, then the shelf
+   PICTURE the product grid itself, each card with a drawn cover
+   COLOUR #0a0a0b ground, #141416 cards, white ink, #8b5cf6 accent
+   TYPE Inter 800 + Inter
+   LAYOUT centred wordmark hero, 3-column product grid, FAQ, footer; one column on phones */
+:root{color-scheme:dark;--bg:#050506;--card:#0f1012;--line:#1d1e22;--ink:#cfc4f6;--mute:#9a9ba2;--acc:#9575e6;--disp:Inter,system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--disp);overflow-x:clip}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{margin:0;line-height:1.05;letter-spacing:-.02em;font-family:var(--disp);font-weight:800}
+p{margin:0}
+.wrap{max-width:1120px;margin:0 auto;padding:0 max(4vw,16px)}
+.mute{color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 15px var(--disp);cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}
+.btn:hover{border-color:#3a3a40;background:#1c1c20}
+.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.p:hover{background:var(--acc);border-color:var(--acc);color:#0c0d0f}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+nav{position:sticky;top:0;z-index:10;background:rgba(5,5,6,.8);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:28px;min-height:64px}
+.logo{font-weight:800;font-size:22px;letter-spacing:-.04em;font-family:var(--disp)}
+.logo span{color:var(--acc)}
+.links{display:flex;gap:22px;color:var(--mute);font-size:15px}
+.links a:hover{color:var(--ink)}
+.nr{margin-left:auto;display:flex;gap:8px}
+.hero{text-align:center;padding:clamp(72px,12vw,150px) 0 clamp(56px,8vw,96px)}
+.hero h1{font-size:clamp(72px,16vw,180px);font-weight:800;letter-spacing:-.05em;line-height:1.1}
+.hero h1{color:#9575e6}.hero h1 span{color:inherit}
+.hero p{font-size:clamp(18px,2.2vw,22px);margin-top:18px}
+.hero .cta{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:32px}
+section{padding-bottom:clamp(56px,8vw,96px)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+.sh h2{font-size:clamp(28px,3.4vw,38px)}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s}
+.card:hover{border-color:#3a3a40}
+.cover{aspect-ratio:16/10;border-bottom:1px solid var(--line)}
+.cover svg{width:100%;height:100%;display:block}
+.cb{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.cb h3{font-size:19px}
+.cb .row{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:auto;padding-top:16px}
+.from{font-size:13px;color:var(--mute)}
+.price{font-size:22px;font-weight:800;white-space:nowrap;font-family:var(--disp)}
+.grid.one{grid-template-columns:minmax(0,1fr)}
+.grid.one .card{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)}
+.grid.one .cover{aspect-ratio:auto;min-height:280px;border-bottom:0;border-right:1px solid var(--line)}
+.grid.one .cb{padding:28px;gap:10px}
+.grid.one h3{font-size:clamp(22px,2.6vw,28px)}
+.old{color:var(--mute);text-decoration:line-through;font-size:16px;font-weight:500;margin-right:8px}
+.off{font-size:12px;font-weight:700;color:#0c0d0f;background:var(--acc);padding:2px 6px;border-radius:5px;margin-left:6px;vertical-align:middle}
+.grad{color:#9575e6}
+.glow{position:fixed;inset:0;pointer-events:none;z-index:-1;--p:0;background:linear-gradient(180deg,transparent calc(82% - 1px),rgba(255,255,255,.05) calc(82% - 1px) 82%,rgba(26,27,30,.6) 82%,rgba(26,27,30,.15)),linear-gradient(90deg,rgba(0,0,0,.65),rgba(0,0,0,.2) 35%,transparent 58%),radial-gradient(55% 60% at 62% 48%,rgba(80,82,90,.36),transparent 76%),radial-gradient(120% 100% at 60% 50%,transparent 55%,rgba(0,0,0,.55)),#121315}
+.cover img,.th img{width:100%;height:100%;object-fit:cover;display:block}
+.grid.one .cover{background:#0d0d0d}
+.hero{position:relative}
+.logo{display:inline-flex;align-items:center;gap:8px}
+.mark{width:26px;height:26px;flex:none}
+.tag{align-self:flex-start;font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:rgba(122,90,208,.14);color:#c0aff5}
+.pay{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;align-items:center}
+.pay span{padding:8px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px;color:var(--mute)}
+.note{font-size:13px;margin-top:12px}
+.faq{max-width:760px}
+details{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:18px 0;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--mute);font-size:20px;line-height:1}
+details[open] summary::after{content:"−"}
+details p{padding-bottom:18px;color:var(--mute)}
+footer{border-top:1px solid var(--line);padding:28px 0}
+footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center;font-size:14px;color:var(--mute)}
+footer .fl{display:flex;gap:18px}
+footer a:hover{color:var(--ink)}
+dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:14px;padding:0;width:min(440px,calc(100% - 32px))}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.dh h3{font-size:18px}
+.x{width:40px;height:40px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink);font-size:18px;cursor:pointer}
+dialog{width:min(480px,calc(100% - 24px));max-height:calc(100dvh - 24px)}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;padding:16px 18px;border-bottom:1px solid var(--line)}
+.item .th{height:48px;border-radius:8px;overflow:hidden}
+.item .th svg{width:100%;height:100%;display:block}
+.item b{display:block;font-size:15px;line-height:1.3}
+.item small{color:var(--mute);font-size:13px}
+.item .pr{text-align:right;white-space:nowrap;font-weight:600}
+.item .pr .old{display:block;font-size:13px;margin:0}
+.fs{padding:16px 18px;display:grid;gap:16px}
+.fl2{display:grid;gap:6px}
+.fl2>label,legend{font-size:14px;font-weight:500;color:var(--mute);padding:0}
+input[type=email],input[type=text]{width:100%;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:16px Inter,sans-serif;transition:border-color .15s}
+input[type=email]:hover,input[type=text]:hover{border-color:#3a3a40}
+input[aria-invalid=true]{border-color:#ff5a5a}
+.err{font-size:13px;color:#ff7a7a;min-height:0}
+.err:empty{display:none}
+.cdr{display:flex;gap:8px}
+.cdr input{flex:1}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}
+.pm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pm label{display:grid;justify-items:center;gap:6px;padding:12px 6px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:14px;font-weight:500;transition:border-color .15s,background-color .15s}
+.pm label:hover{border-color:#3a3a40}
+.pm label:has(input:checked){border-color:var(--acc);background:rgba(122,90,208,.08)}
+.pm label:has(input:focus-visible){outline:2px solid var(--acc);outline-offset:2px}
+.pm input{position:absolute;opacity:0;pointer-events:none}
+.pm svg{width:28px;height:20px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--mute);cursor:pointer}
+.chk input{accent-color:var(--acc);width:18px;height:18px;margin:1px 0 0;flex:none}
+.tot{padding:14px 18px;border-top:1px solid var(--line);display:grid;gap:6px;font-size:15px}
+.tot div{display:flex;justify-content:space-between;gap:12px}
+.tot span:last-child{white-space:nowrap}
+.tot .dis{color:#5fd38a}
+.tot .gt{font-weight:700;font-size:18px;padding-top:6px;border-top:1px dashed var(--line);margin-top:4px}
+.df{padding:0 18px 18px;display:grid;gap:10px}
+.df .btn{width:100%;min-height:48px;font-size:16px}
+.df .btn[disabled]{opacity:.6;cursor:wait}
+.msg{font-size:13px;color:var(--mute);text-align:center}
+.done{padding:32px 24px;text-align:center;display:grid;gap:12px;justify-items:center}
+.done .ok{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(122,90,208,.14);color:var(--acc);font-size:24px;font-weight:700}
+.done p{color:var(--mute);max-width:34ch}
+@media(max-width:860px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:700px){.grid.one .card{grid-template-columns:minmax(0,1fr)}.grid.one .cover{min-height:0;aspect-ratio:16/10;border-right:0;border-bottom:1px solid var(--line)}.grid.one .cb{padding:20px}}
+@media(max-width:600px){nav .wrap{flex-wrap:wrap;gap:6px 16px;padding-bottom:8px}.links{order:3;flex:0 0 100%;justify-content:center;gap:18px}.grid{grid-template-columns:minmax(0,1fr)}.nr .btn:first-child{display:none}}
+.links,.tot,.chk,.pm label,.pay span,.msg,.err,.item small,footer .wrap,.from,.note,.fl2>label,legend{font-size:14px}.item b{font-size:15px}.tot .gt{font-size:18px}.pay span,.pm label{letter-spacing:.01em}
+.lead{max-width:62ch;color:var(--mute);font-size:17px}.feat,.steps{display:grid;gap:16px;margin-top:28px}.feat{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(3,minmax(0,1fr));counter-reset:s;margin-top:0}.feat div,.steps div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.feat h3,.steps h3{font-size:17px;margin-bottom:6px}.feat p,.steps p{color:var(--mute);font-size:15px}.steps div::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(122,90,208,.14);color:var(--acc);font-weight:700;margin-bottom:12px}.spec{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}.spec div{display:flex;justify-content:space-between;gap:16px;padding:14px 18px;border-bottom:1px solid var(--line)}.spec div:last-child{border:0}.spec span:first-child{color:var(--mute)}.spec span:last-child{text-align:right}.band{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:36px 24px;text-align:center;display:grid;gap:14px;justify-items:center}.band p{color:var(--mute)}@media(max-width:700px){.feat,.steps{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.ph{padding-top:40px;padding-bottom:clamp(56px,8vw,96px)}.back{display:inline-block;margin-bottom:20px;font-size:14px}.back:hover{color:var(--ink)}.pgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px;align-items:center}.pimg{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#0d0d0d}.pimg img{width:100%;display:block}.pinfo{display:grid;gap:14px;justify-items:start}.pinfo h1{font-size:clamp(34px,5vw,56px)}@media(max-width:700px){.pgrid{grid-template-columns:minmax(0,1fr)}}
+.links a.on{color:var(--ink)}.top{padding-top:clamp(40px,6vw,72px)}.hl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.hl div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}.hl h3{font-size:17px;margin-bottom:6px}.hl p{color:var(--mute);font-size:15px}@media(max-width:700px){.hl{grid-template-columns:minmax(0,1fr)}}
+.ft{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.ft img{width:100%;display:block}.fimg{background:#0d0d0d;display:block}.ft .fi{padding:32px;display:grid;gap:12px;justify-items:start}.ft h3{font-size:clamp(22px,2.6vw,28px)}.bandrow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}@media(max-width:700px){.ft{grid-template-columns:minmax(0,1fr)}.ft .fi{padding:22px}}
+</style>
+</head>
+<body>
+<div class="glow" id="glow" aria-hidden="true"></div>
+<nav><div class="wrap">
+  <a class="logo" href="#home"><svg class="mark" id="mark" viewBox="-56 -56 112 112" aria-hidden="true"></svg>blank<span>.</span></a>
+  <div class="links"><a href="#home">Home</a><a href="#products">Products</a><a href="#about">About</a><a href="#faq">FAQ</a><a href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Discord</a></div>
+  <div class="nr"><a class="btn" href="#faq">Login</a><a class="btn p" href="#products">Dashboard</a></div>
+</div></nav>
+
+<div id="v-home">
+<header class="wrap hero" id="top">
+  <h1>blank<span>.</span></h1>
+  <p class="mute">stop using inferior scripts.</p>
+  <div class="cta"><a class="btn p" href="#products">View products</a><a class="btn" href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Join Discord</a></div>
+</header>
+
+<section class="wrap" id="why">
+  <div class="sh"><h2 class="grad">Why blank</h2></div>
+  <div class="hl">
+    <div><h3>Simple</h3><p>Clear pricing, one payment and no subscriptions.</p></div>
+    <div><h3>Supported</h3><p>Questions are answered by staff in our Discord.</p></div>
+    <div><h3>Kept current</h3><p>Updates are included with your purchase.</p></div>
+  </div>
+</section>
+<section class="wrap" id="featured">
+  <div class="sh"><h2 class="grad">Featured product</h2><a class="mute" href="#products">View all →</a></div>
+  <div class="ft">
+    <a href="#products" class="fimg"><img id="himg" alt="RC Script box"></a>
+    <div class="fi"><span class="tag">Lifetime</span><h3 class="grad">RC Script</h3><p class="mute">Recoil RC for Rainbow Six Siege. One payment, lifetime key, updates included.</p><div class="price" id="hprice"></div><a class="btn p" href="#products">View product</a></div>
+  </div>
+</section>
+
+<section class="wrap" id="start">
+  <div class="sh"><h2 class="grad">Get started</h2></div>
+  <div class="steps">
+    <div><h3>Choose a product</h3><p>Open the Products tab and pick what you need.</p></div>
+    <div><h3>Pay securely</h3><p>Enter your email, then pay on Stripe’s secure checkout page.</p></div>
+    <div><h3>Join the Discord</h3><p>Get help with setup and updates from staff.</p></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="band">
+    <h2 class="grad">Questions before you buy?</h2>
+    <p>Our staff are in the Discord.</p>
+    <div class="bandrow"><a class="btn p" href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Join Discord</a><a class="btn" href="#faq">Read the FAQ</a></div>
+  </div>
+</section>
+</div>
+
+<div id="v-prod" hidden>
+<header class="wrap ph" id="rc-script">
+  <div class="sh"><h2 class="grad">Products</h2><span class="mute">Secure payments by Stripe</span></div>
+  <div class="pgrid">
+    <div class="pimg"><img id="pimg" alt="RC Script box"></div>
+    <div class="pinfo"><span class="tag">Lifetime</span><h1 class="grad">RC Script</h1><p class="mute">Unlocked lifetime key. One payment, every future update included.</p><div class="price" id="pprice"></div><button type="button" class="btn p" data-buy>Buy now</button><p class="mute note">Instant delivery after payment.</p></div>
+  </div>
+</header>
+<section class="wrap" id="details">
+  <div class="sh"><h2 class="grad">Details</h2></div>
+  <div class="spec">
+    <div><span>Game</span><span>Rainbow Six Siege</span></div>
+    <div><span>Type</span><span>Recoil control script</span></div>
+    <div><span>License</span><span>Lifetime, one payment</span></div>
+    <div><span>Updates</span><span>Included</span></div>
+    <div><span>Delivery</span><span>Instant, by email and dashboard</span></div>
+    <div><span>Support</span><span>Discord tickets</span></div>
+    <div><span>Payment</span><span>Stripe secure checkout</span></div>
+  </div>
+</section>
+
+<section class="wrap" id="included">
+  <div class="sh"><h2 class="grad">What’s included</h2></div>
+  <div class="feat">
+    <div><h3>Lifetime key</h3><p>One payment unlocks RC Script for good. There is no subscription and nothing to renew.</p></div>
+    <div><h3>All future updates</h3><p>Updates come with your purchase at no extra cost.</p></div>
+    <div><h3>Fast delivery</h3><p>Your key is delivered after payment by email and in the dashboard.</p></div>
+    <div><h3>Staff support</h3><p>Open a ticket in our Discord and staff will help you get set up.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="before">
+  <div class="sh"><h2 class="grad">Before you buy</h2></div>
+  <div class="spec">
+    <div><span>Game</span><span>Rainbow Six Siege</span></div>
+    <div><span>Refunds</span><span>Non-refundable once the key is revealed</span></div>
+    <div><span>Terms</span><span>Accepted at checkout</span></div>
+    <div><span>Payment</span><span>Stripe secure checkout</span></div>
+    <div><span>Questions</span><span>Ask in our Discord first</span></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="band">
+    <h2 class="grad">Still deciding?</h2>
+    <p>Read the FAQ or ask our staff in Discord before you buy.</p>
+    <div class="bandrow"><a class="btn" href="#faq">Read the FAQ</a><a class="btn" href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Ask in Discord</a></div>
+  </div>
+</section>
+
+<section class="wrap">
+  <div class="band">
+    <h2 class="grad">Ready when you are</h2>
+    <p>Lifetime access to Recoil RC for one payment.</p>
+    <button type="button" class="btn p" data-buy>Buy now</button>
+  </div>
+</section>
+</div>
+
+<div id="v-about" class="top" hidden>
+<section class="wrap" id="blank">
+  <div class="sh"><h2 class="grad">About blank</h2></div>
+  <p class="lead">blank is a script shop built to stay simple: clear pricing, one payment, and a Discord where you can reach us. We would rather keep the store easy to use than crowded.</p>
+  <div class="hl" style="margin-top:28px">
+    <div><h3>Clear pricing</h3><p>The price you see is the price you pay. No subscriptions.</p></div>
+    <div><h3>Direct support</h3><p>Talk to staff in Discord instead of waiting on a ticket queue.</p></div>
+    <div><h3>Easy delivery</h3><p>Pay securely with Stripe and receive your key after payment.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="about">
+  <div class="sh"><h2 class="grad">What blank does</h2></div>
+  <p class="lead">blank sells scripts and looks after everything around them. We list the product, take payment through Stripe, deliver your key, keep it updated and answer questions in Discord, so you can get on with using it.</p>
+  <div class="feat">
+    <div><h3>Sells scripts</h3><p>We offer scripts as lifetime keys. Right now that is RC Script, our Rainbow Six Siege product.</p></div>
+    <div><h3>Handles payment</h3><p>You enter your email and pay on Stripe’s secure checkout page. Card details never touch our site.</p></div>
+    <div><h3>Delivers your key</h3><p>After payment your key is delivered by email and in the dashboard.</p></div>
+    <div><h3>Keeps you supported</h3><p>Updates are included with your purchase, and staff help with setup in our Discord.</p></div>
+  </div>
+</section>
+
+<section class="wrap" id="how">
+  <div class="sh"><h2 class="grad">How it works</h2></div>
+  <div class="steps">
+    <div><h3>Buy your key</h3><p>Enter your email, then pay on Stripe’s secure checkout page.</p></div>
+    <div><h3>Get it instantly</h3><p>Your key appears in the dashboard after payment and is emailed to you.</p></div>
+    <div><h3>Get set up</h3><p>Join the Discord and ask staff if you need a hand getting started.</p></div>
+  </div>
+</section>
+<section class="wrap" id="community">
+  <div class="band">
+    <h2 class="grad">Support and community</h2>
+    <p>Join the Discord to ask questions, get help with setup, or talk to staff.</p>
+    <a class="btn p" href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Join Discord</a>
+  </div>
+</section>
+</div>
+
+<div id="v-faq" class="top" hidden>
+<section class="wrap" id="faq">
+  <div class="sh"><h2 class="grad">FAQ</h2></div>
+  <div class="faq" id="qa"></div>
+</section>
+
+<section class="wrap">
+  <div class="band">
+    <h2 class="grad">Still have a question?</h2>
+    <p>Staff answer in our Discord.</p>
+    <a class="btn p" href="https://discord.gg/Sd7Q2BWfG" target="_blank" rel="noopener">Join Discord</a>
+  </div>
+</section>
+</div>
+
+<footer><div class="wrap">
+  <span>© 2026 blank</span>
+  <div class="fl"><a href="#home">Terms</a><a href="#home">Privacy</a><a href="#faq">Support</a></div>
+</div></footer>
+
+<dialog id="dlg" aria-labelledby="dt">
+  <div class="dh"><h3 id="dt">Checkout</h3><button type="button" class="x" id="close" aria-label="Close">×</button></div>
+  <form id="co" novalidate>
+    <div class="item" id="item"></div>
+    <div class="fs">
+      <div class="fl2"><label for="em">Email for key delivery</label><input type="email" id="em" autocomplete="email" placeholder="name@example.com"><p class="err" id="eme"></p></div>
+      <label class="chk"><input type="checkbox" id="tos">I agree to the Terms of Service and understand keys are delivered instantly and are non-refundable once revealed.</label>
+      <p class="err" id="tose"></p>
+    </div>
+    <div class="tot" id="tot"></div>
+    <div class="df"><button class="btn p" type="submit" id="go">Pay</button><p class="msg">You finish payment on Stripe’s secure page. Card details never touch this site.</p></div>
+  </form>
+  <div class="done" id="done" hidden>
+    <span class="ok">✓</span><h3>Continue to payment</h3>
+    <p id="dmsg"></p>
+    <a class="btn p" id="payl" target="_blank" rel="noopener" href="#">Continue to payment</a>
+    <button type="button" class="btn" id="back">Back to store</button>
+  </div>
+</dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const P=[
+  {n:'RC Script',d:'Unlocked lifetime key. One payment, every future update included.',p:[79.99],was:129.99,h:265,img:'data:image/webp;base64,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',t:'Lifetime'}
+];
+const D=['Lifetime'];
+const cover=(h,i)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="c${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 70% 22%)"/><stop offset="1" stop-color="#0e0e10"/></linearGradient></defs><rect width="320" height="200" fill="url(#c${i})"/><g stroke="hsl(${h} 90% 60%)" stroke-opacity=".12">${Array.from({length:9},(_,k)=>`<line x1="${k*40}" y1="0" x2="${k*40}" y2="200"/>`).join('')}</g><text x="24" y="176" font-family="Inter,sans-serif" font-weight="800" font-size="54" letter-spacing="-3" fill="#fff" fill-opacity=".92">blank</text><circle cx="270" cy="50" r="22" fill="none" stroke="hsl(${h} 90% 62%)" stroke-width="3"/><circle cx="270" cy="50" r="4" fill="hsl(${h} 90% 62%)"/></svg>`;
+const m=v=>'$'+v.toFixed(2);
+
+// checkout
+const dlg=$('dlg');let cur=null,code=null;
+const CODES={LAUNCH10:.10};// sample code: 10% off the sale price
+const STRIPE='https://buy.stripe.com/8x228qgN1520erM4cLew803';
+const totals=()=>{const sale=cur.p[0],off=code?Math.round(sale*CODES[code]*100)/100:0,t=sale-off;
+  $('tot').innerHTML=`<div><span class="mute">Subtotal</span><span>${m(cur.was)}</span></div><div class="dis"><span>Sale discount</span><span>−${m(cur.was-sale)}</span></div>${off?`<div class="dis"><span>Code ${code}</span><span>−${m(off)}</span></div>`:''}<div class="gt"><span>Total</span><span>${m(t)}</span></div>`;
+  $('go').textContent='Continue to payment';return t};
+const setErr=(inp,el,msg)=>{$(el).textContent=msg;if(inp)$(inp).setAttribute('aria-invalid',msg?'true':'false')};
+const openCo=i=>{cur=P[i];code=null;$('co').reset();$('co').hidden=false;$('done').hidden=true;$('go').disabled=false;
+  ['eme','tose'].forEach(e=>$(e).textContent='');$('em').removeAttribute('aria-invalid');
+  $('item').innerHTML=`<div class="th">${cur.img?`<img src="${cur.img}" alt="">`:cover(cur.h,'t')}</div><div><b>${cur.n}</b><small>${D[0]} key · instant delivery</small></div><div class="pr"><span class="old">${m(cur.was)}</span>${m(cur.p[0])}</div>`;
+  totals();try{dlg.showModal()}catch(err){dlg.setAttribute('open','')}};
+$('em').addEventListener('input',()=>{if($('eme').textContent)setErr('em','eme','')});
+$('tos').addEventListener('change',()=>$('tose').textContent='');
+$('co').addEventListener('submit',e=>{e.preventDefault();
+  const em=$('em').value.trim();let ok=true;
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){setErr('em','eme','Enter a valid email so we can send your key.');ok=false}
+  if(!$('tos').checked){$('tose').textContent='Please accept the Terms to continue.';ok=false}
+  if(!ok)return;
+  const url=STRIPE+'?prefilled_email='+encodeURIComponent(em);
+  $('payl').href=url;$('go').disabled=true;$('go').textContent='Opening payment…';
+  window.open(url,'_blank','noopener');
+  $('co').hidden=true;$('done').hidden=false;
+  $('dmsg').textContent='Your secure Stripe payment page should open in a new tab. If it did not, use the button below.'});
+$('back').addEventListener('click',()=>dlg.close());
+$('close').addEventListener('click',()=>dlg.close());
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+
+// product page + routing
+$('pimg').src=P[0].img;$('himg').src=P[0].img;
+$('hprice').innerHTML=`<span class="old">${m(P[0].was)}</span>${m(P[0].p[0])}<span class="off">-${Math.round((1-P[0].p[0]/P[0].was)*100)}%</span>`;
+$('pprice').innerHTML=`<span class="old">${m(P[0].was)}</span>${m(P[0].p[0])}<span class="off">-${Math.round((1-P[0].p[0]/P[0].was)*100)}%</span>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-buy]'))openCo(0)});
+const V={home:'v-home',products:'v-prod',about:'v-about',faq:'v-faq'};
+const MAP={'':'home',home:'home',top:'home',why:'home',featured:'home',start:'home',products:'products','rc-script':'products',details:'products',included:'products',before:'products',about:'about',how:'about',blank:'about',community:'about',faq:'faq'};
+const route=()=>{const v=MAP[location.hash.slice(1)]||'home';
+  for(const k in V)$(V[k]).hidden=k!==v;
+  document.querySelectorAll('.links a[href^="#"]').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
+  scrollTo(0,0)};
+addEventListener('hashchange',route);route();
+
+// logo: purple ring woven through a diamond
+{const R=38,w=6,bg='#050506',c='#9575e6',c2='#9575e6',rad=a=>a*Math.PI/180,pt=a=>(R*Math.cos(rad(a))).toFixed(2)+' '+(R*Math.sin(rad(a))).toFixed(2);
+const dia='M0 -46 L46 0 L0 46 L-46 0Z';
+let s=`<circle r="${R}" fill="none" stroke="${c}" stroke-width="${w}"/><path d="${dia}" fill="none" stroke="${bg}" stroke-width="${w+5}" stroke-linejoin="miter"/><path d="${dia}" fill="none" stroke="${c2}" stroke-width="${w}" stroke-linejoin="miter"/>`;
+for(const a of [13.9,103.9,193.9,283.9]){const d=`M${pt(a-12)} A${R} ${R} 0 0 1 ${pt(a+12)}`;s+=`<path d="${d}" fill="none" stroke="${bg}" stroke-width="${w+5}"/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}"/>`}
+$('mark').innerHTML=s}
+
+// purple glow follows scroll
+{const g=$('glow');let q=0;const upd=()=>{q=0;const h=document.documentElement.scrollHeight-innerHeight;g.style.setProperty('--p',h>0?Math.min(1,scrollY/h).toFixed(3):'0')};if(!matchMedia('(prefers-reduced-motion: reduce)').matches){addEventListener('scroll',()=>{if(!q)q=requestAnimationFrame(upd)},{passive:true});upd()}}
+
+const qa=[
+  ['How do I get my key?','Your key appears in the dashboard right after payment and is also sent by email.'],
+  ['Which payment methods do you accept?','Payments run through Stripe. The available methods are shown on its secure payment page.'],
+  ['Is it a one-time payment?','Yes. The lifetime key is paid once and never expires.'],
+  ['What is Recoil RC?','A recoil control script for Rainbow Six Siege, sold as a lifetime key.'],
+  ['Are updates included?','Yes. Updates are included with your key at no extra cost.'],
+  ['Can I get a refund?','Keys are non-refundable once revealed, as stated in the Terms at checkout.'],
+  ['What is blank?','blank is a script shop. RC Script, the Recoil RC lifetime key, is the product currently on sale.'],
+  ['Which game is RC Script for?','Rainbow Six Siege.'],
+  ['What happens after I pay?','Your key is delivered after payment by email and in the dashboard. If anything looks wrong, ask in our Discord.'],
+  ['Is it a subscription?','No. The lifetime key is a single payment and never expires.'],
+  ['Where do I get help?','Open a ticket in our Discord at discord.gg/Sd7Q2BWfG. Staff reply as soon as they can.']
+];
+$('qa').innerHTML=qa.map((q,i)=>`<details${i?'':' open'}><summary>${q[0]}</summary><p>${q[1]}</p></details>`).join('');
+}
+</script>
+</body>
+</html>
